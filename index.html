@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111114">
+    <title>Lizallake's Theater</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #111114;
+            --panel: #19191e;
+            --panel-hover: #232329;
+            --text: #f5f4f7;
+            --muted: #a4a2ad;
+            --accent: #ff496c;
+            --border: #2b2a31;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding: 0 30px;
+            background: rgba(17, 17, 20, .94);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 235px;
+            color: var(--text);
+            font-size: 19px;
+            font-weight: 750;
+            letter-spacing: -.5px;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 30px;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 15px;
+        }
+
+        .search {
+            display: flex;
+            width: min(520px, 52vw);
+            margin: auto;
+        }
+
+            .search input {
+                width: 100%;
+                padding: 11px 15px;
+                border: 1px solid var(--border);
+                outline: none;
+                background: #202025;
+                color: var(--text);
+            }
+
+            .search input {
+                border-radius: 24px;
+            }
+
+                .search input:focus {
+                    border-color: #77727f;
+                }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            min-height: calc(100vh - 72px);
+        }
+
+        aside {
+            position: sticky;
+            top: 72px;
+            align-self: start;
+            height: calc(100vh - 72px);
+            padding: 25px 14px;
+            border-right: 1px solid var(--border);
+        }
+
+        .nav-button {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 5px;
+            padding: 11px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            cursor: pointer;
+        }
+
+            .nav-button:hover, .nav-button.active {
+                background: var(--panel-hover);
+                color: var(--text);
+            }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        main {
+            min-width: 0;
+            padding: 32px clamp(20px, 4vw, 56px);
+        }
+
+        .welcome {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(25px, 4vw, 34px);
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .video-count {
+            color: var(--muted);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
+            gap: 27px 19px;
+        }
+
+        .video-card {
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            justify-self: center;
+        }
+
+        .thumbnail {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 280px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: radial-gradient(ellipse at 70% 20%, rgba(255,73,108,.25), transparent 38%), linear-gradient(135deg, #29232b, #17171c 70%);
+            cursor: pointer;
+        }
+
+            .thumbnail img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .play-button {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            width: 52px;
+            height: 52px;
+            place-items: center;
+            padding-left: 4px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 50%;
+            background: rgba(10,10,12,.72);
+            color: white;
+            font-size: 20px;
+            transition: transform .2s, background .2s;
+        }
+
+        .thumbnail:hover .play-button {
+            transform: scale(1.1);
+            background: var(--accent);
+        }
+
+        .video-info {
+            height: 70px;
+            padding: 10px 2px 0;
+        }
+
+        .video-title {
+            display: -webkit-box;
+            overflow: hidden;
+            margin: 0;
+            font-size: 15px;
+            font-weight: 650;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .video-meta {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+            gap: 16px;
+        }
+
+        .link-card {
+            display: flex;
+            min-height: 135px;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--panel);
+            color: var(--text);
+            text-decoration: none;
+            transition: background .2s, border-color .2s;
+        }
+
+            .link-card:hover {
+                border-color: #514c58;
+                background: var(--panel-hover);
+            }
+
+        .link-card-title {
+            font-size: 17px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .link-card-description {
+            margin: 0;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .link-card-action {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 65px 20px;
+            border: 1px dashed #3b3942;
+            border-radius: 16px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+            .empty-state strong {
+                display: block;
+                margin-bottom: 7px;
+                color: var(--text);
+                font-size: 18px;
+            }
+
+        .configuration-warning {
+            grid-column: 1 / -1;
+            color: #ff879c;
+        }
+
+        .modal {
+            position: fixed;
+            z-index: 10;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0,0,0,.76);
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .dialog {
+            width: min(560px, 100%);
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+            box-shadow: 0 20px 70px rgba(0,0,0,.45);
+        }
+
+        .dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dialog h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .close-button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .player-dialog {
+            width: min(1250px, 100%);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .player-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 0 3px 12px;
+        }
+
+            .player-heading h2 {
+                overflow-wrap: anywhere;
+            }
+
+        .player-content {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 18px;
+        }
+
+        .player-frame {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            border-radius: 10px;
+            background: #080809;
+        }
+
+        .related-panel {
+            min-width: 0;
+        }
+
+        .related-heading {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .related-videos {
+            display: grid;
+            gap: 10px;
+            max-height: 56vh;
+            overflow-y: auto;
+        }
+
+        .related-video {
+            display: grid;
+            grid-template-columns: 120px minmax(0, 1fr);
+            align-items: start;
+            gap: 10px;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .related-thumbnail {
+            width: 120px;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 7px;
+            background: var(--panel-hover);
+        }
+
+        .related-title {
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .related-video:hover .related-title {
+            color: var(--accent);
+        }
+
+        .related-empty {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                height: auto;
+                min-height: 65px;
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 12px 16px;
+            }
+
+            .brand {
+                min-width: 0;
+                margin-right: auto;
+                font-size: 16px;
+            }
+
+            .search {
+                order: 3;
+                width: 100%;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            aside {
+                position: static;
+                display: flex;
+                height: auto;
+                gap: 5px;
+                overflow-x: auto;
+                padding: 10px 12px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-button {
+                width: auto;
+                flex: 0 0 auto;
+                margin: 0;
+            }
+
+            main {
+                padding: 25px 16px;
+            }
+
+            .video-grid {
+                gap: 22px 14px;
+            }
+
+            .welcome {
+                align-items: start;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .player-content {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .related-videos {
+                max-height: 240px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .video-count {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="#" aria-label="Lizallake's Theater home">
+            <span class="brand-mark">▶</span>
+            <span>Lizallake's Theater</span>
+        </a>
+        <label class="search">
+            <input id="searchInput" type="search" placeholder="Search your videos and links…" aria-label="Search videos and links">
+        </label>
+    </header>
+
+    <div class="layout">
+        <aside aria-label="Main navigation">
+            <button class="nav-button active" data-view="all" data-title="Your theater"><span class="nav-icon">⌂</span>Home</button>
+            <button class="nav-button" data-view="shows" data-title="Shows"><span class="nav-icon">▣</span>Shows</button>
+            <button class="nav-button" data-view="movies" data-title="Movies"><span class="nav-icon">▣</span>Movies</button>
+            <button class="nav-button" data-view="interstellar" data-title="Interstellar"><span class="nav-icon">↗</span>Interstellar</button>
+        </aside>
+
+        <main>
+            <section class="welcome">
+                <div>
+                    <h1 id="pageTitle">The theater</h1>
+                    <p class="subtitle">Thanks for visiting, check out Interstellar links. I'll add shows soon</p>
+                </div>
+                <span class="video-count" id="videoCount"></span>
+            </section>
+            <section class="video-grid" id="videoGrid" aria-live="polite"></section>
+        </main>
+    </div>
+
+    <div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="Video player">
+        <div class="dialog player-dialog">
+            <div class="player-heading">
+                <h2 id="playerTitle"></h2>
+                <button class="close-button" data-close="playerModal" aria-label="Close player">×</button>
+            </div>
+            <div class="player-content">
+                <iframe class="player-frame" id="playerFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                <section class="related-panel" aria-label="More videos">
+                    <h3 class="related-heading">More videos</h3>
+                    <div class="related-videos" id="relatedVideos"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== PASTE GOOGLE DRIVE VIDEO TITLES AND LINKS HERE =====
+        // Add a show once, then put its episodes in order inside the episodes array.
+        // Movies use a single link. category must be "shows" or "movies".
+        // Set each Drive file's access to "Anyone with the link".
+        const VIDEO_LIBRARY = [
+            // {
+            //   title: "My show",
+            //   category: "shows",
+            //   thumbnail: "https://example.com/my-thumbnail.jpg",
+            //   episodes: [
+            //     { title: "Episode 1", link: "https://drive.google.com/file/d/EPISODE_1_ID/view" },
+            //     { title: "Episode 2", link: "https://drive.google.com/file/d/EPISODE_2_ID/view" },
+            //   ],
+            // },
+            {
+                title: "Spider Man Across The Spider Verse",
+                category: "movies",
+                link: "https://drive.google.com/file/d/1zphWKOgRwx7ta5b_Oj-0mbBMZP916LxV/view?usp=sharing",
+                thumbnail: "https://is1-ssl.mzstatic.com/image/thumb/Video126/v4/3a/d9/a8/3ad9a84e-d618-2e94-ec98-4ada63b169be/SPE_SPIDERMAN_ATS_TH_FINAL_ITUNES_WW_ARTWORK_EN_3840x2160_3TUF3R000066S5.lsr/1200x675.jpg",
+            },
+            {
+                title: "Shrek",
+                category: "movies",
+                link: "https://drive.google.com/file/d/181FkiZwd4SyWsqpTrv8HZYTc-To9vpBG/view?usp=sharing",
+                thumbnail: "https://wallpapers.com/images/hd/shrek-background-uvbfymc1p6ahnj3o.jpg",
+            },
+            {
+                title: "The Lego Ninjago Movie",
+                category: "movies",
+                link: "https://drive.google.com/file/d/1Igc16WZY3dW1BpC__nNwFT_JIBVSZ4jZ/view?usp=sharing",
+                thumbnail: "https://qnnit.com/wp-content/uploads/2023/08/the-lego-ninjago-movie-videogame-full-game-walkt.jpeg",
+            },
+
+        ];
+        // ===== END VIDEO LINK SECTION =====
+
+        // ===== PASTE INTERSTELLAR LINKS HERE =====
+        const INTERSTELLAR_LINKS = [
+            {
+                title: "Interstellar Main Link",
+                url: "https://vercel-error2.tail7b5e85.ts.net/",
+                description: "Type james123 on your keyboard and interstellar will load",
+            },
+            {
+                title: "Interstellar Backup Link",
+                url: "https://informative-cameras-cookbook-web.trycloudflare.com",
+                description: "Should just go strait to interstellar"
+            },
+        ];
+        // ===== END INTERSTELLAR LINK SECTION =====
+
+        const grid = document.getElementById("videoGrid");
+        const playerModal = document.getElementById("playerModal");
+        let activeView = "all";
+        const configurationErrors = [];
+        const interstellarErrors = [];
+        const interstellarLinks = INTERSTELLAR_LINKS.flatMap((entry, index) => {
+            const title = typeof entry?.title === "string" ? entry.title.trim() : "";
+            const rawUrl = typeof entry?.url === "string" ? entry.url.trim() : "";
+            const description = typeof entry?.description === "string" ? entry.description.trim() : "";
+            let url;
+
+            try {
+                url = new URL(rawUrl);
+            } catch {
+                interstellarErrors.push(`Interstellar link ${index + 1} needs a title and valid HTTPS address.`);
+                return [];
+            }
+
+            if (!title || url.protocol !== "https:") {
+                interstellarErrors.push(`Interstellar link ${index + 1} needs a title and valid HTTPS address.`);
+                return [];
+            }
+
+            return [{ title, url: url.href, description }];
+        });
+        const videos = VIDEO_LIBRARY.flatMap((entry, index) => {
+            const title = typeof entry?.title === "string" ? entry.title.trim() : "";
+            const category = entry?.category;
+            const thumbnail = typeof entry?.thumbnail === "string" ? entry.thumbnail.trim() : "";
+
+            if (!title || !["shows", "movies"].includes(category)) {
+                configurationErrors.push(`Library entry ${index + 1} needs a title and category of "shows" or "movies".`);
+                return [];
+            }
+
+            if (category === "shows") {
+                if (!Array.isArray(entry.episodes) || !entry.episodes.length) {
+                    configurationErrors.push(`Show "${title}" needs at least one episode.`);
+                    return [];
+                }
+
+                const episodes = entry.episodes.map((episode, episodeIndex) => {
+                    const episodeTitle = typeof episode?.title === "string" && episode.title.trim()
+                        ? episode.title.trim()
+                        : `Episode ${episodeIndex + 1}`;
+                    const link = typeof episode?.link === "string" ? episode.link : "";
+                    const id = getDriveId(link);
+
+                    if (!id) {
+                        configurationErrors.push(`Show "${title}" has an invalid Google Drive link for episode ${episodeIndex + 1}.`);
+                        return null;
+                    }
+
+                    return {
+                        id,
+                        title: episodeTitle,
+                        thumbnail: typeof episode.thumbnail === "string" ? episode.thumbnail.trim() : ""
+                    };
+                });
+
+                if (episodes.some(episode => !episode)) return [];
+                return [{ key: `show-${index}`, title, category, thumbnail, episodes }];
+            }
+
+            const id = getDriveId(typeof entry.link === "string" ? entry.link : "");
+            if (!id) {
+                configurationErrors.push(`Movie "${title}" needs a valid Google Drive link.`);
+                return [];
+            }
+
+            return [{ key: `movie-${index}`, id, title, category, thumbnail }];
+        });
+
+        function getDriveId(value) {
+            try {
+                const url = new URL(value.trim());
+                const allowedHosts = ["drive.google.com", "docs.google.com"];
+                if (url.protocol !== "https:" || !allowedHosts.includes(url.hostname)) return null;
+
+                const pathMatch = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+                const id = pathMatch?.[1] || url.searchParams.get("id");
+                return id && /^[a-zA-Z0-9_-]+$/.test(id) ? id : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function render() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            if (activeView === "interstellar") {
+                grid.className = "link-grid";
+                renderInterstellarLinks(query);
+                return;
+            }
+
+            grid.className = "video-grid";
+            const shown = videos.filter(video =>
+                (video.title.toLowerCase().includes(query) ||
+                    video.episodes?.some(episode => episode.title.toLowerCase().includes(query))) &&
+                (activeView === "all" || video.category === activeView)
+            );
+
+            document.getElementById("videoCount").textContent =
+                `${shown.length} ${shown.length === 1 ? "video" : "videos"}`;
+            grid.replaceChildren();
+
+            if (configurationErrors.length) {
+                const warning = document.createElement("p");
+                warning.className = "configuration-warning";
+                warning.textContent = configurationErrors.join(" ");
+                grid.append(warning);
+            }
+
+            if (!shown.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty-state";
+                const title = document.createElement("strong");
+                title.textContent = videos.length ? "No videos found" : "Your theater is ready";
+                const message = document.createElement("span");
+                message.textContent = videos.length
+                    ? "Try another search."
+                    : "Paste video titles and Drive links in the VIDEO_LIBRARY section of index.html.";
+                empty.append(title, message);
+                grid.append(empty);
+                return;
+            }
+
+            shown.forEach(video => {
+                const card = document.createElement("article");
+                card.className = "video-card";
+
+                const thumbnail = document.createElement("button");
+                thumbnail.className = "thumbnail";
+                thumbnail.type = "button";
+                thumbnail.setAttribute("aria-label", `Play ${video.title}`);
+
+                const image = document.createElement("img");
+                image.src = getThumbnailUrl(video);
+                image.alt = "";
+                image.loading = "lazy";
+                image.onerror = () => image.remove();
+
+                const play = document.createElement("span");
+                play.className = "play-button";
+                play.textContent = "▶";
+                thumbnail.append(image, play);
+                thumbnail.addEventListener("click", () => openPlayer(video));
+
+                const info = document.createElement("div");
+                info.className = "video-info";
+                const text = document.createElement("div");
+                const title = document.createElement("h2");
+                title.className = "video-title";
+                title.textContent = video.title;
+                const meta = document.createElement("p");
+                meta.className = "video-meta";
+                meta.textContent = video.category === "shows" ? "Show" : "Movie";
+                text.append(title, meta);
+                info.append(text);
+                card.append(thumbnail, info);
+                grid.append(card);
+            });
+        }
+
+        function renderInterstellarLinks(query) {
+            const shown = interstellarLinks.filter(link =>
+                `${link.title} ${link.description} ${link.url}`.toLowerCase().includes(query)
+            );
+            document.getElementById("videoCount").textContent =
+                `${shown.length} ${shown.length === 1 ? "link" : "links"}`;
+            grid.replaceChildren();
+
+            if (interstellarErrors.length) {
+                const warning = document.createElement("p");
+                warning.className = "configuration-warning";
+                warning.textContent = interstellarErrors.join(" ");
+                grid.append(warning);
+            }
+
+            if (!shown.length) {
+                const empty = document.createElement("div");
+                empty.className = "empty-state";
+                const title = document.createElement("strong");
+                title.textContent = interstellarLinks.length ? "No links found" : "No links added yet";
+                const message = document.createElement("span");
+                message.textContent = interstellarLinks.length
+                    ? "Try another search."
+                    : "Add links in the INTERSTELLAR_LINKS section of index.html.";
+                empty.append(title, message);
+                grid.append(empty);
+                return;
+            }
+
+            shown.forEach(link => {
+                const card = document.createElement("a");
+                card.className = "link-card";
+                card.href = link.url;
+                card.target = "_blank";
+                card.rel = "noopener noreferrer";
+
+                const title = document.createElement("span");
+                title.className = "link-card-title";
+                title.textContent = link.title;
+                if (link.description) {
+                    const description = document.createElement("span");
+                    description.className = "link-card-description";
+                    description.textContent = link.description;
+                    card.append(title, description);
+                } else {
+                    card.append(title);
+                }
+                const action = document.createElement("span");
+                action.className = "link-card-action";
+                action.textContent = "Open link ↗";
+                card.append(action);
+                grid.append(card);
+            });
+        }
+
+        function getThumbnailUrl(video) {
+            const thumbnail = video.thumbnail || video.episodes?.[0]?.thumbnail;
+            const id = video.id || video.episodes?.[0]?.id;
+            if (thumbnail) {
+                const thumbnailId = getDriveId(thumbnail);
+                return thumbnailId
+                    ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(thumbnailId)}&sz=w640`
+                    : thumbnail;
+            }
+
+            return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w640`;
+        }
+
+        function openPlayer(video, episodeIndex = 0) {
+            const isShow = video.category === "shows";
+            const episode = isShow ? video.episodes[episodeIndex] : video;
+            document.getElementById("playerTitle").textContent = isShow
+                ? `${video.title} — ${episode.title}`
+                : video.title;
+            document.getElementById("playerFrame").src =
+                `https://drive.google.com/file/d/${encodeURIComponent(episode.id)}/preview`;
+            renderRelatedVideos(video, episodeIndex);
+            playerModal.classList.add("open");
+        }
+
+        function renderRelatedVideos(currentVideo, currentEpisodeIndex = 0) {
+            const relatedVideos = document.getElementById("relatedVideos");
+            relatedVideos.replaceChildren();
+
+            const isShow = currentVideo.category === "shows";
+            const items = isShow
+                ? currentVideo.episodes
+                    .map((episode, index) => ({
+                        video: episode,
+                        title: `Episode ${index + 1}: ${episode.title}`,
+                        play: () => openPlayer(currentVideo, index)
+                    }))
+                    .filter((_, index) => index !== currentEpisodeIndex)
+                : videos
+                    .filter(video => video.key !== currentVideo.key)
+                    .map(video => ({
+                        video,
+                        title: video.title,
+                        play: () => openPlayer(video)
+                    }));
+
+            if (!items.length) {
+                const empty = document.createElement("p");
+                empty.className = "related-empty";
+                empty.textContent = isShow ? "No other episodes yet." : "No other videos yet.";
+                relatedVideos.append(empty);
+                return;
+            }
+
+            items.forEach(item => {
+                const button = document.createElement("button");
+                button.className = "related-video";
+                button.type = "button";
+                button.setAttribute("aria-label", `Play ${item.title}`);
+
+                const image = document.createElement("img");
+                image.className = "related-thumbnail";
+                image.src = getThumbnailUrl(item.video);
+                image.alt = "";
+                image.loading = "lazy";
+                image.onerror = () => image.remove();
+
+                const title = document.createElement("span");
+                title.className = "related-title";
+                title.textContent = item.title;
+                button.append(image, title);
+                button.addEventListener("click", item.play);
+                relatedVideos.append(button);
+            });
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove("open");
+            if (modal === playerModal) document.getElementById("playerFrame").src = "";
+        }
+
+        document.getElementById("searchInput").addEventListener("input", render);
+
+        document.querySelectorAll("[data-close]").forEach(button => {
+            button.addEventListener("click", () =>
+                closeModal(document.getElementById(button.dataset.close))
+            );
+        });
+
+        playerModal.addEventListener("click", event => {
+            if (event.target === playerModal) closeModal(playerModal);
+        });
+
+        document.querySelectorAll(".nav-button").forEach(button => {
+            button.addEventListener("click", () => {
+                activeView = button.dataset.view;
+                document.querySelectorAll(".nav-button").forEach(item =>
+                    item.classList.toggle("active", item === button)
+                );
+                document.getElementById("pageTitle").textContent = button.dataset.title;
+                render();
+            });
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeModal(playerModal);
+        });
+
+        render();
+    </script>
+</body>
+</html>
